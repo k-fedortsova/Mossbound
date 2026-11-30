@@ -80,7 +80,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: -6361376246838456661, guid: 47f1ff8ab52db8fdb9d8960e0079de0e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -218,7 +218,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: -6361376246838456661, guid: 47f1ff8ab52db8fdb9d8960e0079de0e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -403,6 +403,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Mossbound.Companion.BreakableBlock
   dragonAnchor: {fileID: 1885536392918702903}
+  promptText: Press E to interact
   damageSprites:
   - {fileID: -6361376246838456661, guid: 47f1ff8ab52db8fdb9d8960e0079de0e, type: 3}
   - {fileID: 7724264200792069168, guid: d2bb4eb6d005077c782496e5d9b51244, type: 3}
@@ -490,7 +491,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: -6361376246838456661, guid: 47f1ff8ab52db8fdb9d8960e0079de0e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
