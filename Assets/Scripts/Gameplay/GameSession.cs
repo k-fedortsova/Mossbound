@@ -37,6 +37,8 @@ namespace Mossbound.Gameplay
 
             Require.Assigned(player, nameof(player), this);
             Require.Assigned(restartAction, nameof(restartAction), this);
+
+            PlayerGold.CommitLevelStart();
         }
 
         private void OnEnable()
@@ -101,6 +103,7 @@ namespace Mossbound.Gameplay
 
         public void Restart()
         {
+            PlayerGold.RestoreLevelStart();
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 

@@ -29,6 +29,7 @@ namespace Mossbound.Level
 
             isActivated = true;
             respawn.SetSpawnPoint(transform.position + (Vector3)respawnOffset);
+            WorldReset.SaveAll();
             if (!string.IsNullOrEmpty(zoneTitle))
                 GameSession.Instance.ShowMessage(zoneTitle, zoneHint);
         }
