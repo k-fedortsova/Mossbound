@@ -1,10 +1,11 @@
 using Mossbound.Combat;
+using Mossbound.Gameplay;
 using UnityEngine;
 
 namespace Mossbound.Enemies
 {
     [RequireComponent(typeof(Rigidbody2D))]
-    public class GolemAI : MonoBehaviour
+    public class GolemAI : MonoBehaviour, IResettable
     {
         private enum State { Patrol, Idle, Chase, Attack }
 
@@ -47,24 +48,43 @@ namespace Mossbound.Enemies
         private static readonly int SpeedParameter = Animator.StringToHash("Speed");
         private static readonly int AttackParameter = Animator.StringToHash("Attack");
 
+        private readonly RaycastHit2D[] rayHits = new RaycastHit2D[1];
+        private ContactFilter2D groundFilter;
+
         private Rigidbody2D body;
         private Transform player;
         private Vector2 spawnPosition;
+        private bool startFlipX;
         private State state = State.Patrol;
         private int facing = 1;
         private float stateTimer;
         private float attackCooldownTimer;
         private bool hitDealt;
+        private float desiredSpeed;
+        private float ledgeBlockTimer;
+        private float turnCooldownTimer;
+
+        private const float LedgeRecheckDelay = 0.3f;
+        private const float TurnCooldown = 0.4f;
+        private const float FacingDeadZone = 0.25f;
 
         private void Awake()
         {
             body = GetComponent<Rigidbody2D>();
             spawnPosition = transform.position;
 
+            groundFilter = new ContactFilter2D { useTriggers = false };
+            groundFilter.SetLayerMask(groundLayers);
+
             if (spriteRenderer == null)
                 spriteRenderer = GetComponentInChildren<SpriteRenderer>();
             if (animator == null)
                 animator = GetComponentInChildren<Animator>();
+
+            if (spriteRenderer != null)
+                startFlipX = spriteRenderer.flipX;
+
+            WorldReset.Register(this);
         }
 
         private void Start()
@@ -76,10 +96,47 @@ namespace Mossbound.Enemies
             EnterPatrol();
         }
 
+        private void OnDestroy()
+        {
+            WorldReset.Unregister(this);
+        }
+
+        public void SaveState() { }
+
+        public void RestoreState()
+        {
+            body.linearVelocity = Vector2.zero;
+            body.angularVelocity = 0f;
+
+            transform.position = spawnPosition;
+            body.position = spawnPosition;
+            Physics2D.SyncTransforms();
+
+            attackCooldownTimer = 0f;
+            hitDealt = false;
+            desiredSpeed = 0f;
+            ledgeBlockTimer = 0f;
+            turnCooldownTimer = 0f;
+
+            facing = 1;
+            if (spriteRenderer != null)
+                spriteRenderer.flipX = startFlipX;
+
+            if (animator != null)
+            {
+                animator.ResetTrigger(AttackParameter);
+                animator.SetFloat(SpeedParameter, 0f);
+            }
+
+            EnterPatrol();
+        }
+
         private void FixedUpdate()
         {
             if (attackCooldownTimer > 0f)
                 attackCooldownTimer -= Time.fixedDeltaTime;
+            if (turnCooldownTimer > 0f)
+                turnCooldownTimer -= Time.fixedDeltaTime;
 
             if (state != State.Attack)
                 UpdateDetection();
@@ -101,7 +158,7 @@ namespace Mossbound.Enemies
             }
 
             if (animator != null)
-                animator.SetFloat(SpeedParameter, Mathf.Abs(body.linearVelocity.x));
+                animator.SetFloat(SpeedParameter, desiredSpeed, 0.1f, Time.fixedDeltaTime);
         }
 
         private void UpdateDetection()
@@ -130,8 +187,11 @@ namespace Mossbound.Enemies
             bool outOfBounds = (facing > 0 && offsetFromSpawn >= patrolRadius)
                             || (facing < 0 && offsetFromSpawn <= -patrolRadius);
 
-            if (outOfBounds || IsWallAhead() || !HasGroundAhead())
+            if (turnCooldownTimer <= 0f && (outOfBounds || IsWallAhead() || !HasGroundAhead()))
+            {
                 SetFacing(-facing);
+                turnCooldownTimer = TurnCooldown;
+            }
 
             SetHorizontalVelocity(facing * patrolSpeed);
         }
@@ -157,7 +217,8 @@ namespace Mossbound.Enemies
             }
 
             float deltaX = player.position.x - transform.position.x;
-            SetFacing(deltaX > 0f ? 1 : -1);
+            if (Mathf.Abs(deltaX) > FacingDeadZone)
+                SetFacing(deltaX > 0f ? 1 : -1);
 
             if (Vector2.Distance(transform.position, player.position) <= attackRange)
             {
@@ -167,7 +228,13 @@ namespace Mossbound.Enemies
                 return;
             }
 
-            if (IsWallAhead() || !HasGroundAhead())
+            bool blocked = IsWallAhead() || !HasGroundAhead();
+            if (blocked)
+                ledgeBlockTimer = LedgeRecheckDelay;
+            else if (ledgeBlockTimer > 0f)
+                ledgeBlockTimer -= Time.fixedDeltaTime;
+
+            if (blocked || ledgeBlockTimer > 0f)
             {
                 SetHorizontalVelocity(0f);
                 return;
@@ -243,6 +310,7 @@ namespace Mossbound.Enemies
 
         private void SetHorizontalVelocity(float speedX)
         {
+            desiredSpeed = Mathf.Abs(speedX);
             body.linearVelocity = new Vector2(speedX, body.linearVelocity.y);
         }
 
@@ -254,13 +322,13 @@ namespace Mossbound.Enemies
         private bool HasGroundAhead()
         {
             Vector2 origin = (Vector2)transform.position + new Vector2(ledgeCheckOffset.x * facing, ledgeCheckOffset.y);
-            return Physics2D.Raycast(origin, Vector2.down, ledgeCheckDistance, groundLayers);
+            return Physics2D.Raycast(origin, Vector2.down, groundFilter, rayHits, ledgeCheckDistance) > 0;
         }
 
         private bool IsWallAhead()
         {
             Vector2 origin = (Vector2)transform.position + new Vector2(wallCheckOffset.x * facing, wallCheckOffset.y);
-            return Physics2D.Raycast(origin, Vector2.right * facing, wallCheckDistance, groundLayers);
+            return Physics2D.Raycast(origin, Vector2.right * facing, groundFilter, rayHits, wallCheckDistance) > 0;
         }
 
         private void OnDrawGizmosSelected()

@@ -83,6 +83,7 @@ namespace Mossbound.Player
 
             yield return screenFader.Fade(1f, halfFade);
             controller.TeleportTo(spawnPoint);
+            WorldReset.RestoreAll();
             Respawned?.Invoke();
             yield return screenFader.Fade(0f, halfFade);
 

@@ -5,6 +5,8 @@ namespace Mossbound.Player
 {
     public class PlayerGold : MonoBehaviour
     {
+        private static int levelStartGold;
+
         public static int TotalGold { get; private set; }
         public static event Action<int> GoldChanged;
 
@@ -20,6 +22,18 @@ namespace Mossbound.Player
         public static void ResetGold()
         {
             TotalGold = 0;
+            levelStartGold = 0;
+            GoldChanged?.Invoke(TotalGold);
+        }
+
+        public static void CommitLevelStart()
+        {
+            levelStartGold = TotalGold;
+        }
+
+        public static void RestoreLevelStart()
+        {
+            TotalGold = levelStartGold;
             GoldChanged?.Invoke(TotalGold);
         }
     }
