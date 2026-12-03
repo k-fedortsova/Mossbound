@@ -47,6 +47,7 @@ namespace Mossbound.Enemies
         private static readonly int SpeedParameter = Animator.StringToHash("Speed");
         private static readonly int AttackParameter = Animator.StringToHash("Attack");
 
+        private readonly RaycastHit2D[] probeHits = new RaycastHit2D[4];
         private Rigidbody2D body;
         private Transform player;
         private Vector2 spawnPosition;
@@ -254,13 +255,20 @@ namespace Mossbound.Enemies
         private bool HasGroundAhead()
         {
             Vector2 origin = (Vector2)transform.position + new Vector2(ledgeCheckOffset.x * facing, ledgeCheckOffset.y);
-            return Physics2D.Raycast(origin, Vector2.down, ledgeCheckDistance, groundLayers);
+            return HitsSolidGround(origin, Vector2.down, ledgeCheckDistance);
         }
 
         private bool IsWallAhead()
         {
             Vector2 origin = (Vector2)transform.position + new Vector2(wallCheckOffset.x * facing, wallCheckOffset.y);
-            return Physics2D.Raycast(origin, Vector2.right * facing, wallCheckDistance, groundLayers);
+            return HitsSolidGround(origin, Vector2.right * facing, wallCheckDistance);
+        }
+
+        private bool HitsSolidGround(Vector2 origin, Vector2 direction, float distance)
+        {
+            var filter = new ContactFilter2D { useTriggers = false };
+            filter.SetLayerMask(groundLayers);
+            return Physics2D.Raycast(origin, direction, filter, probeHits, distance) > 0;
         }
 
         private void OnDrawGizmosSelected()

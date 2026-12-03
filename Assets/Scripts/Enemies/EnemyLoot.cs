@@ -5,9 +5,13 @@ namespace Mossbound.Enemies
     [RequireComponent(typeof(EnemyHealth))]
     public class EnemyLoot : MonoBehaviour
     {
+        private const float MaxFloorDistance = 6f;
+
         [SerializeField] private GameObject lootPrefab;
-        [Tooltip("From the enemy's pivot, so the pickup floats in the air instead of sinking into the ground.")]
+        [Tooltip("From the floor under the enemy (or from its pivot if no floor is found), so the pickup lies on the ground.")]
         [SerializeField] private Vector2 spawnOffset = new Vector2(0f, 0.5f);
+        [Tooltip("Empty: Ground and Wall.")]
+        [SerializeField] private LayerMask floorLayers;
 
         private EnemyHealth health;
 
@@ -22,8 +26,14 @@ namespace Mossbound.Enemies
 
         private void Drop()
         {
-            if (lootPrefab != null)
-                Instantiate(lootPrefab, transform.position + (Vector3)spawnOffset, Quaternion.identity);
+            if (lootPrefab == null)
+                return;
+
+            Vector2 origin = transform.position;
+            int mask = floorLayers.value != 0 ? floorLayers.value : LayerMask.GetMask("Ground", "Wall");
+            RaycastHit2D floor = Physics2D.Raycast(origin, Vector2.down, MaxFloorDistance, mask);
+            Vector2 basePoint = floor.collider != null ? new Vector2(origin.x, floor.point.y) : origin;
+            Instantiate(lootPrefab, basePoint + spawnOffset, Quaternion.identity);
         }
     }
 }

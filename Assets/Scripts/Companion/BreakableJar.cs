@@ -1,10 +1,11 @@
 using System.Collections;
+using Mossbound.Combat;
 using Mossbound.Player;
 using UnityEngine;
 
 namespace Mossbound.Companion
 {
-    public class BreakableJar : CompanionInteractable
+    public class BreakableJar : CompanionInteractable, IDamageable
     {
         [Header("Jar Sprites")]
         [SerializeField] private SpriteRenderer spriteRenderer;
@@ -31,7 +32,20 @@ namespace Mossbound.Companion
         public override IEnumerator Interact(PlayerHealth playerHealth)
         {
             yield return new WaitForSeconds(hitDuration);
+            Hit();
+        }
 
+        public bool TakeDamage(DamageInfo info)
+        {
+            if (currentHits >= MaxHits)
+                return false;
+
+            Hit();
+            return true;
+        }
+
+        private void Hit()
+        {
             currentHits++;
 
             if (currentHits == 1)

@@ -6,6 +6,8 @@ namespace Mossbound.Companion
     [RequireComponent(typeof(Collider2D))]
     public class ShieldPickup : MonoBehaviour
     {
+        [SerializeField, Min(1)] private int healAmount = 1;
+
         [Header("Hover Animation")]
         [SerializeField] private float hoverAmplitude = 0.1f;
         [SerializeField] private float hoverSpeed = 3f;
@@ -28,11 +30,8 @@ namespace Mossbound.Companion
             if (!other.CompareTag("Player")) return;
 
             PlayerHealth playerHealth = other.GetComponent<PlayerHealth>();
-            if (playerHealth != null)
-            {
-                playerHealth.ResetHealth();
+            if (playerHealth != null && playerHealth.Heal(healAmount))
                 Destroy(gameObject);
-            }
         }
     }
 }
