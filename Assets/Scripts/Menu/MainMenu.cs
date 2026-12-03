@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using Mossbound.Companion;
+using Mossbound.Player;
 using Mossbound.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -163,6 +165,9 @@ namespace Mossbound.Menu
             StartCoroutine(Tween(0f, fadeOutTime, t => menuCamera.orthographicSize = Mathf.Lerp(cameraSize, cameraSize * 0.82f, t * t)));
             StartCoroutine(Tween(0f, fadeOutTime * 0.6f, t => title.anchoredPosition = titleOrigin + new Vector2(0f, 420f * t * t)));
             yield return fader.Fade(1f, fadeOutTime);
+
+            PlayerGold.ResetGold();
+            CompanionProgress.Reset();
 
             ScreenFader.FadeInOnNextLoad();
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);

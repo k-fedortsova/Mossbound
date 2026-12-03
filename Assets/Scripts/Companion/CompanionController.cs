@@ -14,6 +14,12 @@ namespace Mossbound.Companion
     {
         public static CompanionController Instance { get; private set; }
 
+        [Header("Owner")]
+        [Tooltip("Off: the dragon stays with its current follow target (e.g. an NPC keeping it) until JoinPlayer is called.")]
+        [SerializeField] private bool startWithPlayer = true;
+        [SerializeField] private string joinState = "happy";
+        [SerializeField, Min(0f)] private float joinAnimDuration = 1f;
+
         [Header("References")]
         [SerializeField] private Transform playerTransform;
         [SerializeField] private PlayerHealth playerHealth;
@@ -54,7 +60,7 @@ namespace Mossbound.Companion
             follow = GetComponent<CompanionFollow2D>();
             defaultFollowOffset = follow.FollowOffset;
 
-            if (playerTransform == null && follow.Target != null)
+            if (playerTransform == null && startWithPlayer && follow.Target != null)
                 playerTransform = follow.Target;
 
             if (playerHealth == null && playerTransform != null)
@@ -62,6 +68,41 @@ namespace Mossbound.Companion
 
             if (interactPromptObject != null)
                 interactPromptObject.SetActive(false);
+
+            if (!startWithPlayer)
+                enabled = false;
+        }
+
+        public bool IsWithPlayer => enabled;
+
+        public void JoinPlayer(bool snapToPlayer = false)
+        {
+            CompanionProgress.Unlock();
+            if (enabled) return;
+
+            if (playerTransform == null)
+            {
+                GameObject player = GameObject.FindGameObjectWithTag("Player");
+                if (player == null) return;
+                playerTransform = player.transform;
+            }
+            if (playerHealth == null)
+                playerHealth = playerTransform.GetComponent<PlayerHealth>();
+
+            enabled = true;
+            ReturnToPlayer();
+            if (snapToPlayer)
+                follow.SnapToFollowPosition();
+            StartCoroutine(JoinRoutine());
+        }
+
+        private IEnumerator JoinRoutine()
+        {
+            PlayState(joinState);
+            yield return new WaitForSeconds(joinAnimDuration);
+
+            if (!isDead && !isInteracting)
+                PlayState(idleState);
         }
 
         private void OnEnable()

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83f679b046e7912469a4521040da8c4d, type: 3}
+  m_Name: DragonKeeperStory
+  m_EditorClassIdentifier: Assembly-CSharp::Mossbound.Dialogue.DialogueData
+  lines:
+  - speaker: Old Mushroom
+    text: Easy there, traveller. You made it past the golems... not many do.
+  - speaker: Knight
+    text: Is that... a dragon?
+  - speaker: Old Mushroom
+    text: His name is Ember. The last of the little dragons that nested under these swamps before the castle fell.
+  - speaker: Old Mushroom
+    text: When the moss swallowed their nest, I found him as an egg, still warm, and kept him under my cap ever since.
+  - speaker: Old Mushroom
+    text: He is too small to fight, but his fire is honest. He cracks stone, smashes clay jars and nudges stuck platforms loose.
+  - speaker: Old Mushroom
+    text: He will fly at your shoulder. When he can help with something nearby, press E and he will do the work.
+  - speaker: Old Mushroom
+    text: He feels what you feel. Take a blow and he flinches; fall, and he will weep for you. So keep your head.
+  - speaker: Old Mushroom
+    text: But I am an old mushroom, and the winters here are long...

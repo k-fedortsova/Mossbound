@@ -17,6 +17,15 @@ namespace Mossbound.Player
             Debug.Log($"Total Gold: {TotalGold}");
         }
 
+        public static bool TrySpend(int amount)
+        {
+            if (amount <= 0 || TotalGold < amount) return false;
+
+            TotalGold -= amount;
+            GoldChanged?.Invoke(TotalGold);
+            return true;
+        }
+
         public static void ResetGold()
         {
             TotalGold = 0;
