@@ -82,6 +82,13 @@ namespace Mossbound.Level
             isHalted = true;
         }
 
+        public void Resume()
+        {
+            isHalted = false;
+            if (isRising)
+                ResetToCheckpoint();
+        }
+
         public void SetSpeed(float speed)
         {
             riseSpeed = Mathf.Max(0f, speed);
@@ -103,6 +110,11 @@ namespace Mossbound.Level
             if (!isRising || isHalted)
                 return;
 
+            ResetToCheckpoint();
+        }
+
+        private void ResetToCheckpoint()
+        {
             Vector2 resetPosition = new Vector2(body.position.x, checkpointY);
             body.position = resetPosition;
             transform.position = new Vector3(resetPosition.x, resetPosition.y, transform.position.z);

@@ -9,6 +9,8 @@ namespace Mossbound.Level
     {
         [SerializeField] private BossDoor[] doors;
         [SerializeField] private LavaRise lava;
+        [SerializeField] private Transform entryLine;
+        [SerializeField, Min(0f)] private float entryTolerance = 0.05f;
         [SerializeField] private UnityEvent onFightStarted;
         [SerializeField] private UnityEvent onFightReset;
         [SerializeField] private UnityEvent onFightWon;
@@ -37,10 +39,23 @@ namespace Mossbound.Level
 
         private void OnTriggerEnter2D(Collider2D other)
         {
+            TryStartFight(other);
+        }
+
+        private void OnTriggerStay2D(Collider2D other)
+        {
+            TryStartFight(other);
+        }
+
+        private void TryStartFight(Collider2D other)
+        {
             if (fightActive || fightWon)
                 return;
 
             if (other.GetComponentInParent<PlayerRespawn>() == null)
+                return;
+
+            if (entryLine != null && other.bounds.min.y < entryLine.position.y - entryTolerance)
                 return;
 
             StartFight();
@@ -76,6 +91,11 @@ namespace Mossbound.Level
 
             fightActive = false;
             SetDoors(false);
+
+            LavaRise target = lava != null ? lava : LavaRise.Instance;
+            if (target != null)
+                target.Resume();
+
             onFightReset.Invoke();
         }
 
@@ -94,6 +114,16 @@ namespace Mossbound.Level
                 else
                     door.Open();
             }
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            if (entryLine == null)
+                return;
+
+            Gizmos.color = Color.yellow;
+            Vector3 p = entryLine.position;
+            Gizmos.DrawLine(p + Vector3.left * 3f, p + Vector3.right * 3f);
         }
     }
 }
