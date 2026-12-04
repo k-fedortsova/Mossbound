@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83f679b046e7912469a4521040da8c4d, type: 3}
+  m_Name: After Spare Normal
+  m_EditorClassIdentifier: Assembly-CSharp::Mossbound.Dialogue.DialogueData
+  lines:
+  - speaker: Knight
+    text: Take it. Every coin I found on the way here
+  - speaker: Dragon
+    text: ...
+  - speaker: Dragon
+    text: You truly spared me. And brought all of this
+  - speaker: Dragon
+    text: It is generous, little knight. More than anyone has ever offered me
+  - speaker: Dragon
+    text: Yet... it is still not enough. My wings remain bound to these stones
+  - speaker: Knight
+    text: Then I'll find the rest. I can...
+  - speaker: Dragon
+    text: No. You have fought enough today. Keep your life, and leave this tower
+      behind
+  - speaker: Dragon
+    text: Go in peace. Perhaps, one day, the sky will be mine again
