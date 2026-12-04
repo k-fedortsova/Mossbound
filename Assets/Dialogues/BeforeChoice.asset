@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83f679b046e7912469a4521040da8c4d, type: 3}
+  m_Name: BeforeChoice
+  m_EditorClassIdentifier: Assembly-CSharp::Mossbound.Dialogue.DialogueData
+  lines:
+  - speaker: Dragon
+    text: You have bested me, little knight... Finish what you started. Free me from
+      this curse
+  - speaker: Knight
+    text: Curse? What are you talking about?
+  - speaker: Dragon
+    text: I am bound to this furnace. I cannot leave these walls until the gold stolen
+      from my hoard is returned
+  - speaker: Dragon
+    text: 'That weight in your pockets... it is mine. So choose: end my misery, or
+      give back what was taken'
