@@ -167,6 +167,7 @@ namespace Mossbound.Menu
             yield return fader.Fade(1f, fadeOutTime);
 
             PlayerGold.ResetGold();
+            PlayerHealth.ResetCarriedHealth();
             CompanionProgress.Reset();
 
             ScreenFader.FadeInOnNextLoad();

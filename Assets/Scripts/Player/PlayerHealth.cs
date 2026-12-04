@@ -10,6 +10,8 @@ namespace Mossbound.Player
         [SerializeField, Min(1)] private int maxHealth = 5;
         [SerializeField, Min(0f)] private float invulnerabilityDuration = 1f;
 
+        private static int carriedHealth;
+
         private PlayerController controller;
         private PlayerGuard guard;
         private float invulnerabilityTimer;
@@ -27,7 +29,14 @@ namespace Mossbound.Player
         {
             controller = GetComponent<PlayerController>();
             guard = GetComponent<PlayerGuard>();
-            CurrentHealth = maxHealth;
+            CurrentHealth = carriedHealth > 0 ? Mathf.Min(carriedHealth, maxHealth) : maxHealth;
+            carriedHealth = CurrentHealth;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        public static void ResetCarriedHealth()
+        {
+            carriedHealth = 0;
         }
 
         private void OnEnable()
@@ -58,6 +67,7 @@ namespace Mossbound.Player
             }
 
             CurrentHealth = Mathf.Max(0, CurrentHealth - info.Amount);
+            carriedHealth = CurrentHealth;
             invulnerabilityTimer = invulnerabilityDuration;
             HealthChanged?.Invoke(CurrentHealth, maxHealth);
             
@@ -70,16 +80,29 @@ namespace Mossbound.Player
             return true;
         }
 
+        public bool Heal(int amount)
+        {
+            if (amount <= 0 || IsDead || CurrentHealth >= maxHealth)
+                return false;
+
+            CurrentHealth = Mathf.Min(maxHealth, CurrentHealth + amount);
+            carriedHealth = CurrentHealth;
+            HealthChanged?.Invoke(CurrentHealth, maxHealth);
+            return true;
+        }
+
         public void ResetHealth()
         {
             CurrentHealth = maxHealth;
+            carriedHealth = CurrentHealth;
             invulnerabilityTimer = 0f;
             HealthChanged?.Invoke(CurrentHealth, maxHealth);
         }
 
         private void OnTeleported()
         {
-            ResetHealth();
+            if (IsDead)
+                ResetHealth();
         }
     }
 }
